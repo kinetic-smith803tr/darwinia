@@ -1,5 +1,5 @@
 #![cfg(test)]
-extern crate sr_io as runtime_io;
+extern crate runtime_io;
 use primitives::BuildStorage;
 use primitives::{traits::{IdentityLookup}, testing::{Digest, DigestItem, Header}};
 use substrate_primitives::{H256, Blake2Hasher};
@@ -96,7 +96,7 @@ impl ExtBuilder {
     pub fn build(self) -> runtime_io::TestExternalities<Blake2Hasher> {
         let (mut t, mut c) = system::GenesisConfig::<Test>::default().build_storage().unwrap();
         let balance_factor = if self.existential_deposit > 0 {
-            256
+            1000
         } else {
             1
         };
@@ -112,15 +112,15 @@ impl ExtBuilder {
                 (3, 300 * balance_factor),
                 (4, 400 * balance_factor),
                 (10, balance_factor),
-                (11, balance_factor * 1000),
+                (11, balance_factor * 1000), // 1 m
                 (20, balance_factor),
-                (21, balance_factor * 2000),
+                (21, balance_factor * 2000), // 2 m
                 (30, balance_factor),
-                (31, balance_factor * 2000),
+                (31, balance_factor * 2000), // 2 m
                 (40, balance_factor),
-                (41, balance_factor * 2000),
-                (100, 2000 * balance_factor),
-                (101, 2000 * balance_factor),
+                (41, balance_factor * 2000), // 2 m
+                (100, 200000 * balance_factor),
+                (101, 200000 * balance_factor),
             ],
             transaction_base_fee: self.transaction_base_fee,
             transaction_byte_fee: self.transaction_byte_fee,
