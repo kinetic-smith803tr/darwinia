@@ -47,6 +47,7 @@ impl Trait for Test {
     type Balance = u64;
     type Currency = ring::Module<Self>;
     type Event = ();
+    type SystemPayment = ();
 }
 
 pub struct ExtBuilder {
