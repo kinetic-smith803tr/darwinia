@@ -7,7 +7,7 @@ edition = "2018"
 [dependencies]
 serde = { version = "1.0", optional = true }
 safe-mix = { version = "1.0", default-features = false}
-parity-codec = { version = "3.3", default-features = false, features = ["derive"] }
+parity-codec = { version = "4.1.1", default-features = false, features = ["derive"] }
 substrate-keyring = { git = 'https://github.com/paritytech/substrate.git', optional = true }
 rstd = { package = "sr-std", git = 'https://github.com/paritytech/substrate.git', default-features = false }
 runtime_io = { package = "sr-io", git = 'https://github.com/paritytech/substrate.git', default-features = false }
@@ -16,17 +16,21 @@ srml-support = { git = 'https://github.com/paritytech/substrate.git', default-fe
 system = { package = "srml-system", git = 'https://github.com/paritytech/substrate.git', default-features = false }
 session = { package = "srml-session",git = 'https://github.com/paritytech/substrate.git', default-features = false }
 dsupport = { package = "evo-support", path = "../support", default-features = false }
+reward = { package = "evo-reward", path = "../reward", default-features = false }
 
 [dev-dependencies]
 substrate-primitives = { git = 'https://github.com/paritytech/substrate.git' }
 timestamp = { package = "srml-timestamp", git = 'https://github.com/paritytech/substrate.git' }
-ring = { package = "evo-ring", path = "../token/ring" }
-kton = { package = "evo-kton", path = "../token/kton" }
+balances = { package = "srml-balances", git = 'https://github.com/paritytech/substrate.git' }
+kton = { package = "evo-kton", path = "../kton" }
+gringotts = { package = "evo-gringotts", path = "../gringotts" }
 rand = "0.6.5"
+node-runtime = { path = "../../node/runtime" }
 
 [features]
+equalize = []
 bench = []
-default = ["std"]
+default = ["std", "equalize"]
 std = [
 	"serde",
 	"safe-mix/std",
@@ -39,4 +43,5 @@ std = [
 	"session/std",
 	"system/std",
 	"dsupport/std",
+	"reward/std",
 ]
