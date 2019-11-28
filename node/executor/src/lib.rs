@@ -17,11 +17,6 @@
 //! A `CodeExecutor` specialization which uses natively compiled runtime when the wasm to be
 //! executed is equivalent to the natively compiled code.
 
-#![cfg_attr(feature = "benchmarks", feature(test))]
-
-#[cfg(feature = "benchmarks")]
-extern crate test;
-
 use substrate_executor::native_executor_instance;
 pub use substrate_executor::NativeExecutor;
 
