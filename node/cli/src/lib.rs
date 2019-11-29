@@ -19,18 +19,18 @@
 #![warn(missing_docs)]
 #![warn(unused_extern_crates)]
 
-pub use cli::error;
+pub use substrate_cli::error;
 pub mod chain_spec;
 #[macro_use]
 mod service;
 mod factory_impl;
 
 use crate::factory_impl::FactoryState;
-use cli::{parse_and_prepare, AugmentClap, GetLogFilter, ParseAndPrepare};
-pub use cli::{ExecutionStrategyParam, IntoExit, NoCustom, SharedParams, VersionInfo};
 use client::ExecutionStrategies;
 use log::info;
 use structopt::{clap::App, StructOpt};
+use substrate_cli::{parse_and_prepare, AugmentClap, GetLogFilter, ParseAndPrepare};
+pub use substrate_cli::{ExecutionStrategyParam, IntoExit, NoCustom, SharedParams, VersionInfo};
 use substrate_service::{AbstractService, Configuration, Roles as ServiceRoles};
 use tokio::prelude::Future;
 use tokio::runtime::{Builder as RuntimeBuilder, Runtime};
@@ -151,7 +151,7 @@ fn load_spec(id: &str) -> Result<Option<chain_spec::ChainSpec>, String> {
 }
 
 /// Parse command line arguments into service configuration.
-pub fn run<I, T, E>(args: I, exit: E, version: cli::VersionInfo) -> error::Result<()>
+pub fn run<I, T, E>(args: I, exit: E, version: substrate_cli::VersionInfo) -> error::Result<()>
 where
 	I: IntoIterator<Item = T>,
 	T: Into<std::ffi::OsString> + Clone,
@@ -174,7 +174,7 @@ where
 				info!(" |_____/ \\__,_|_|    \\_/\\_/ |_|_| |_|_|\\__,_|");
 				info!("Chain specification: {}", config.chain_spec.name());
 				info!("Node name: {}", config.name);
-				info!("Roles: {:?}", cli::display_role(&config));
+				info!("Roles: {:?}", substrate_cli::display_role(&config));
 				let runtime = RuntimeBuilder::new()
 					.name_prefix("main-tokio-")
 					.build()
@@ -199,7 +199,7 @@ where
 		}
 		ParseAndPrepare::CustomCommand(CustomSubcommands::Factory(cli_args)) => {
 			let mut config: Config<_, _> =
-				cli::create_config_with_db_path(load_spec, &cli_args.shared_params, &version)?;
+				substrate_cli::create_config_with_db_path(load_spec, &cli_args.shared_params, &version)?;
 			config.execution_strategies = ExecutionStrategies {
 				importing: cli_args.execution.into(),
 				block_construction: cli_args.execution.into(),
@@ -236,7 +236,7 @@ where
 {
 	let (exit_send, exit) = exit_future::signal();
 
-	let informant = cli::informant::build(&service);
+	let informant = substrate_cli::informant::build(&service);
 	runtime.executor().spawn(exit.until(informant).map(|_| ()));
 
 	// we eagerly drop the service so that the internal exit future is fired,
