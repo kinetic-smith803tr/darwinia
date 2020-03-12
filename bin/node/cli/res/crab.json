@@ -1,6 +1,6 @@
 {
-  "name": "Darwinia Crab Testnet",
-  "id": "crab_testnet",
+  "name": "Darwinia Crab Network",
+  "id": "darwinia_crab_network",
   "bootNodes": [],
   "telemetryEndpoints": [
     [
