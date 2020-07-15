@@ -4,7 +4,6 @@
   "chainType": "Live",
   "bootNodes": [
   	"/dns4/p2p.crab.darwinia.network/tcp/43567/p2p/12D3KooWAke1oeub6EqData2Y2J7reDmcCnXuuAV3J117UC1HPAg",
-  	"/dns4/p2p-2.crab.darwinia.network/tcp/30333/p2p/12D3KooWMCTzZVwJCafwPVQGxr8CkSK1VKmg5pbhjKjqgEwhywSe"
   ],
   "telemetryEndpoints": [
     [
