@@ -17,6 +17,9 @@ use array_bytes::fixed_hex_bytes_unchecked;
 use crab_runtime::{constants::currency::COIN as CRING, GenesisConfig as CrabGenesisConfig};
 use darwinia_primitives::{AccountId, AccountPublic, Balance};
 
+/// The `ChainSpec parametrised for Crab runtime`.
+pub type CrabChainSpec = sc_service::GenericChainSpec<CrabGenesisConfig, Extensions>;
+
 const CKTON: Balance = CRING;
 const CRAB_TELEMETRY_URL: &str = "wss://telemetry.polkadot.io/submit/";
 const DEFAULT_PROTOCOL_ID: &str = "dar";
@@ -33,9 +36,6 @@ pub struct Extensions {
 	/// Known bad block hashes.
 	pub bad_blocks: sc_client_api::BadBlocks<darwinia_primitives::Block>,
 }
-
-/// The `ChainSpec parametrised for Crab runtime`.
-pub type CrabChainSpec = sc_service::GenericChainSpec<CrabGenesisConfig, Extensions>;
 
 pub fn crab_config() -> Result<CrabChainSpec, String> {
 	CrabChainSpec::from_json_bytes(&include_bytes!("../res/crab.json")[..])
@@ -77,7 +77,6 @@ pub fn crab_build_spec_genesis() -> CrabGenesisConfig {
 		sr: [u8; 32],
 		ed: [u8; 32],
 	}
-
 	impl Staker {
 		fn build_init_auth(
 			&self,
@@ -112,7 +111,6 @@ pub fn crab_build_spec_genesis() -> CrabGenesisConfig {
 		32
 	)
 	.into();
-
 	let stakers = [
 		// AlexChien
 		Staker {
@@ -196,7 +194,6 @@ pub fn crab_build_spec_genesis() -> CrabGenesisConfig {
 			),
 		},
 	];
-
 	// local tester
 	let local_tester = Staker {
 		// Secret phrase `pulse upset spoil fatigue agent credit dirt language forest aware boat broom` is account:
@@ -220,17 +217,15 @@ pub fn crab_build_spec_genesis() -> CrabGenesisConfig {
 			32
 		),
 	};
-
 	let endowed_accounts = stakers
 		.iter()
 		.map(|staker| staker.sr.into())
 		.collect::<Vec<_>>();
-
 	let initial_authorities = [stakers[1].build_init_auth(), local_tester.build_init_auth()];
 
 	CrabGenesisConfig {
 		frame_system: Some(crab_runtime::SystemConfig {
-			code: crab_runtime::WASM_BINARY.to_vec(),
+			code: crab_runtime::wasm_binary_unwrap().to_vec(),
 			changes_trie_config: Default::default(),
 		}),
 		pallet_babe: Some(Default::default()),
@@ -287,7 +282,7 @@ pub fn crab_build_spec_genesis() -> CrabGenesisConfig {
 		darwinia_claims: Some({
 			crab_runtime::ClaimsConfig {
 				claims_list: crab_runtime::ClaimsList::from_file(
-					"./service/res/crab_claims_list.json",
+					".node/service/res/crab_claims_list.json",
 					"CLAIMS_LIST_PATH",
 				),
 			}
@@ -315,7 +310,7 @@ pub fn crab_build_spec_genesis() -> CrabGenesisConfig {
 		}),
 		darwinia_ethereum_relay: Some(crab_runtime::EthereumRelayConfig {
 			dags_merkle_roots_loader: crab_runtime::DagsMerkleRootsLoader::from_file(
-				"./service/res/dags_merkle_roots_loader.json",
+				".node/service/res/dags_merkle_roots_loader.json",
 				"DAG_MERKLE_ROOTS_PATH",
 			),
 			..Default::default()
@@ -342,14 +337,14 @@ pub fn crab_build_spec_config() -> CrabChainSpec {
 	)
 }
 
-/// Helper function to generate a crypto pair from seed
+/// Generate a crypto pair from seed.
 pub fn get_from_seed<TPublic: Public>(seed: &str) -> <TPublic::Pair as Pair>::Public {
 	TPublic::Pair::from_string(&format!("//{}", seed), None)
 		.expect("static values are valid; qed")
 		.public()
 }
 
-/// Helper function to generate an account ID from seed
+/// Generate an account ID from seed.
 pub fn get_account_id_from_seed<TPublic: Public>(seed: &str) -> AccountId
 where
 	AccountPublic: From<<TPublic::Pair as Pair>::Public>,
@@ -412,7 +407,7 @@ pub fn crab_testnet_genesis(
 
 	CrabGenesisConfig {
 		frame_system: Some(crab_runtime::SystemConfig {
-			code: crab_runtime::WASM_BINARY.to_vec(),
+			code: crab_runtime::wasm_binary_unwrap().to_vec(),
 			changes_trie_config: Default::default(),
 		}),
 		pallet_babe: Some(Default::default()),
