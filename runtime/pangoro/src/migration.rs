@@ -21,63 +21,22 @@
 use crate::*;
 // substrate
 #[allow(unused_imports)]
-use frame_support::log;
+use frame_support::{log, migration};
 
-#[cfg(feature = "try-runtime")]
-const ERROR_ACCOUNT: &str = "0xa847fbb7ce32a41fbea2216c7073752bb13dd6bfae44bc0f726e020452c2105b";
+const O_STAKING: &[u8] = b"Staking";
+const O_RING_POOL: &[u8] = b"RingPool";
+const O_KTON_POOL: &[u8] = b"KtonPool";
+const O_ELAPSED_TIME: &[u8] = b"ElapsedTime";
 
 pub struct CustomOnRuntimeUpgrade;
 impl frame_support::traits::OnRuntimeUpgrade for CustomOnRuntimeUpgrade {
 	#[cfg(feature = "try-runtime")]
 	fn pre_upgrade() -> Result<Vec<u8>, &'static str> {
-		log::info!("Pre-check account: {ERROR_ACCOUNT}");
-
-		let a = array_bytes::hex_n_into_unchecked::<_, sp_runtime::AccountId32, 32>(ERROR_ACCOUNT);
-
-		assert_eq!(
-			AccountMigration::ledger_of(&a).unwrap(),
-			darwinia_staking::Ledger::<Runtime> {
-				staked_ring: 3_190_000_000_000_000_000_000,
-				staked_kton: 9_000_000_000_000_000,
-				staked_deposits: frame_support::BoundedVec::truncate_from(vec![0, 1, 2]),
-				unstaking_ring: frame_support::BoundedVec::truncate_from(vec![(
-					10_000_000_000_000_000_000,
-					0
-				)]),
-				unstaking_kton: frame_support::BoundedVec::truncate_from(vec![(
-					1_000_000_000_000_000,
-					0
-				)]),
-				unstaking_deposits: frame_support::BoundedVec::default()
-			}
-		);
-
 		Ok(Vec::new())
 	}
 
 	#[cfg(feature = "try-runtime")]
 	fn post_upgrade(_state: Vec<u8>) -> Result<(), &'static str> {
-		log::info!("Post-check account: {ERROR_ACCOUNT}");
-
-		let a = array_bytes::hex_n_into_unchecked::<_, sp_runtime::AccountId32, 32>(ERROR_ACCOUNT);
-
-		assert_eq!(
-			AccountMigration::ledger_of(&a).unwrap(),
-			darwinia_staking::Ledger::<Runtime> {
-				staked_ring: 3_190_000_000_000_000_000_000
-					- AccountMigration::deposit_of(&a)
-						.unwrap()
-						.into_iter()
-						.map(|d| d.value)
-						.sum::<Balance>(),
-				staked_kton: 9_000_000_000_000_000,
-				staked_deposits: frame_support::BoundedVec::truncate_from(vec![0, 1, 2]),
-				unstaking_ring: frame_support::BoundedVec::default(),
-				unstaking_kton: frame_support::BoundedVec::default(),
-				unstaking_deposits: frame_support::BoundedVec::default()
-			}
-		);
-
 		Ok(())
 	}
 
@@ -87,19 +46,40 @@ impl frame_support::traits::OnRuntimeUpgrade for CustomOnRuntimeUpgrade {
 }
 
 fn migrate() -> frame_support::weights::Weight {
-	<darwinia_account_migration::Ledgers<Runtime>>::translate(
-		|k, mut v: darwinia_staking::Ledger<Runtime>| {
-			if let Some(ds) = <darwinia_account_migration::Deposits<Runtime>>::get(k) {
-				v.staked_ring -= ds.into_iter().map(|d| d.value).sum::<Balance>();
-			}
+	<darwinia_staking::RingPool<Runtime>>::mutate(|v| {
+		if let Some(o) = migration::take_storage_value::<Balance>(O_STAKING, O_RING_POOL, &[]) {
+			log::info!("current     `ring_pool({v})`");
+			log::info!("un-migrated `ring_pool({o})`");
 
-			v.unstaking_ring.retain(|u| u.1 != 0);
-			v.unstaking_kton.retain(|u| u.1 != 0);
+			*v += o;
 
-			Some(v)
-		},
-	);
+			log::info!("fixed       `ring_pool({v})`");
+		}
+	});
+	<darwinia_staking::KtonPool<Runtime>>::mutate(|v| {
+		if let Some(o) = migration::take_storage_value::<Balance>(O_STAKING, O_KTON_POOL, &[]) {
+			log::info!("current     `kton_pool({v})`");
+			log::info!("un-migrated `kton_pool({o})`");
+
+			*v += o;
+
+			log::info!("fixed       `kton_pool({v})`");
+		}
+	});
+	<darwinia_staking::ElapsedTime<Runtime>>::mutate(|v| {
+		if let Some(o) = migration::take_storage_value::<Moment>(O_STAKING, O_ELAPSED_TIME, &[]) {
+			log::info!("current     `elapsed_time({v})`");
+			log::info!("un-migrated `elapsed_time({o})`");
+			log::info!("genesis     `elapsed_time(11_516_352_020)`");
+
+			*v += o;
+			*v -= 11_516_352_020;
+
+			log::info!("fixed       `elapsed_time({v})`");
+		}
+	});
 
 	// frame_support::weights::Weight::zero()
-	RuntimeBlockWeights::get().max_block
+	// RuntimeBlockWeights::get().max_block
+	<Runtime as frame_system::Config>::DbWeight::get().reads_writes(3, 3)
 }
