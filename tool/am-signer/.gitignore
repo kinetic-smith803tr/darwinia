@@ -8,6 +8,7 @@
 # Package Manager
 ## cargo
 target
+Cargo.lock
 ## npm
 node_modules
 
